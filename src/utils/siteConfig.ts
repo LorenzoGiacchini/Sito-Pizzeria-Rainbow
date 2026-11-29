@@ -50,6 +50,6 @@ export const SITE_CONFIG = {
     },
   ],
   
-  servesCuisine: ['Pizza', 'Cucina Italiana', 'Primi Piatti Tradizionali', 'Carne alla Brace'],
+  servesCuisine: ['Pizza', 'Piadizze', 'Fritti', 'Panini', 'Cucina Italiana'],
   priceRange: '€€',
 } as const;
