@@ -1,4 +1,5 @@
 export type MenuCategoryId =
+  | 'antipasti'
   | 'pizze'
   | 'pizze-special'
   | 'piadizze'
@@ -19,7 +20,11 @@ export interface MenuItem {
   category: MenuCategoryId;
   categoryLabel: string;
   description?: string;
-  price: string;
+  price?: string;
+  /**
+   * Prodotto artigianale fatto in casa dalla pizzeria
+   */
+  artisanal?: boolean;
   /**
    * 'frozen' = ** Prodotto surgelato
    * 'mayBeFrozen' = * In mancanza di fresco il prodotto potrebbe essere surgelato
@@ -32,6 +37,99 @@ export interface MenuItem {
   allergens?: string[];
 }
 
+export interface AllergenDefinition {
+  code: string;
+  name: string;
+  description: string;
+}
+
+export const allergensCatalog: readonly AllergenDefinition[] = [
+  {
+    code: '1',
+    name: 'Cereali e derivati',
+    description:
+      'cereali contenenti glutine come grano, segale, orzo, avena, farro, kamut e loro ceppi ibridati e ai prodotti derivati.',
+  },
+  {
+    code: '2',
+    name: 'Crostacei',
+    description:
+      'proteine provenienti da gamberi, gamberetti, scampi, granchi, aragoste, astici e derivati dai crostacei.',
+  },
+  {
+    code: '3',
+    name: 'Uova',
+    description:
+      "sia cotte che crude, ed anche se presenti in prodotti derivati come: pasta all'uovo, biscotti, torte, frittate, maionese, creme, cibi panati, sformati, ecc.",
+  },
+  {
+    code: '4',
+    name: 'Pesce',
+    description:
+      "l'allergia si può manifestare per tutti i tipi di pesce e per i prodotti derivati, fatta eccezione per gelatina di pesce utilizzata come supporto per preparati di vitamine o come chiarificante nella birra e nel vino.",
+  },
+  {
+    code: '5',
+    name: 'Arachidi',
+    description:
+      "prodotti derivati come l'olio di arachidi, il burro di arachidi, la farina di arachidi, il latte di arachide utilizzati come ingrediente per creme, snack, torroni ecc.",
+  },
+  {
+    code: '6',
+    name: 'Soia',
+    description:
+      'le proteine fonti di allergie sono presenti in tutti i prodotti a base di soia, fatta eccezione per: olio e grasso di soia raffinato, tocoferoli misti naturali, tocoferolo D-alfa naturale, tocoferolo acetato D-alfa naturale, tocoferolo succinato D-alfa naturale a base di soia, oli vegetali derivati da fitosteroli e fitosteroli esteri a base di soia, estere di stanolo vegetale prodotto da steroli di olio vegetale a base di soia.',
+  },
+  {
+    code: '7',
+    name: 'Latte',
+    description:
+      'prodotti a base di latte o di lattosio, fatta eccezione siero di latte utilizzato per la fabbricazione di distillati alcolici e il lattiolo.',
+  },
+  {
+    code: '8',
+    name: 'Frutta a guscio',
+    description:
+      'mandorle, nocciole, noci, noci di acagiù, noci di pecan, noci del Brasile, pistacchi, noci macadamia e tutti i prodotti da essi derivati, fatta eccezione per quelli utilizzati per la fabbricazione di distillati alcolici.',
+  },
+  {
+    code: '9',
+    name: 'Sedano',
+    description:
+      'che sia presente in pezzi o in prodotti derivati come preparati per zuppe, salse e concentrati vegetali.',
+  },
+  {
+    code: '10',
+    name: 'Senape',
+    description:
+      'allergene che si può ritrovare tra gli ingredienti principali di salse e condimenti e soprattutto nella mostarda.',
+  },
+  {
+    code: '11',
+    name: 'Sesamo',
+    description:
+      'spesso i semi interi sono usati per la preparazione del pane, ma spesso si riscontrano tracce di sesamo in alcuni tipi di farine.',
+  },
+  {
+    code: '12',
+    name: 'Anidride solforosa e solfiti',
+    description:
+      "solo se in concentrazioni superiori a 10 mg/kg o 10 mg/l espressi come SO2 (usati come conservanti) vengono riscontrati in conserve di prodotti ittici, cibi sott'aceto, cibi sott'olio e in salamoia, marmellate, aceto, funghi secchi, bibite analcoliche e succhi di frutta.",
+  },
+  {
+    code: '13',
+    name: 'Lupini',
+    description:
+      'presente ormai in molti cibi vegan, sotto forma di arrosti, salamini, farine e similari che hanno come base questo legume, ricco di proteine.',
+  },
+  {
+    code: '14',
+    name: 'Molluschi',
+    description:
+      'presenti in piatti a base di canestrello, cannolicchio, capasanta, dattero di mare, fasolaro, garagolo, lumachino, cozza, murice, ostrica, patella, tartufo di mare, tellina e vongola, o nei derivati degli stessi.',
+  },
+] as const;
+
 export const menuNotes = {
   frozenLegend: '** Prodotto surgelato',
   mayBeFrozenLegend: '* In mancanza di fresco il prodotto potrebbe essere surgelato',
@@ -41,6 +139,12 @@ export const menuNotes = {
 } as const;
 
 export const menuCategories: readonly MenuCategory[] = [
+  {
+    id: 'antipasti',
+    label: 'Antipasti',
+    icon: '🥗',
+    subtitle: 'Taglieri, bruschette, crostini e sfizi per iniziare la serata.',
+  },
   {
     id: 'pizze',
     label: 'Le Pizze',
@@ -81,6 +185,128 @@ export const menuCategories: readonly MenuCategory[] = [
 ] as const;
 
 export const menuItems: MenuItem[] = [
+  // ANTIPASTI (15)
+  {
+    id: 'antipasto-rainbow',
+    name: 'Antipasto Rainbow',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 10,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'antipasto-rainbow-big',
+    name: 'Antipasto Rainbow Big',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 20,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'maxi-tagliere',
+    name: 'Maxi Tagliere',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 30,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'antipasto-misto-di-verdure',
+    name: 'Antipasto misto di verdure',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 7,00',
+  },
+  {
+    id: 'caprese',
+    name: 'Caprese',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 7,00',
+    allergens: ['7'],
+  },
+  {
+    id: 'carpaccio-di-bresaola',
+    name: 'Carpaccio di Bresaola',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 8,00',
+    allergens: ['7'],
+  },
+  {
+    id: 'bruschetta-al-prosciutto',
+    name: 'Bruschetta al Prosciutto',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 5,00',
+    allergens: ['1'],
+  },
+  {
+    id: 'bruschetta-mista',
+    name: 'Bruschetta Mista',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 5,00',
+    allergens: ['1'],
+  },
+  {
+    id: 'bruschetta-al-pomodoro',
+    name: 'Bruschetta al Pomodoro',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 4,00',
+    allergens: ['1'],
+  },
+  {
+    id: 'crostino-al-prosciutto',
+    name: 'Crostino al Prosciutto',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 8,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'crostino-alle-alici',
+    name: 'Crostino alle Alici',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 8,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'crostino-ai-funghi',
+    name: 'Crostino ai Funghi',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 8,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'crostino-funghi-e-prosciutto',
+    name: 'Crostino Funghi e Prosciutto',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 9,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'crostino-ai-4-formaggi',
+    name: 'Crostino ai 4 Formaggi',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    price: '€ 8,00',
+    allergens: ['1', '7'],
+  },
+  {
+    id: 'fritto-mix',
+    name: 'Fritto Mix',
+    category: 'antipasti',
+    categoryLabel: 'Antipasti',
+    description: 'Patate, oliva, mozzarellina, supplì, chela di granchio, fiore di zucca, crocchetta di patate, peperoncino jalapeño.',
+    price: '€ 8,00',
+    allergens: ['1', '7', '3', '4', '9', '10', '6'],
+  },
+
   // LE PIZZE (33)
   {
     id: 'margherita',
@@ -447,7 +673,43 @@ export const menuItems: MenuItem[] = [
     price: '€ 11,00',
   },
 
-  // I FRITTI (9)
+  // I FRITTI (12)
+  {
+    id: 'tris-romano',
+    name: 'Tris Romano',
+    category: 'fritti',
+    categoryLabel: 'I Fritti',
+    description: 'I nostri tre fritti artigianali fatti in casa insieme: Supplì, Crocchettone e Lingotto di tonnarelli.',
+    price: '€ 6,00',
+    artisanal: true,
+  },
+  {
+    id: 'suppli',
+    name: 'Supplì (2 pz)',
+    category: 'fritti',
+    categoryLabel: 'I Fritti',
+    description: 'Fatto in casa dalla nostra pizzeria.',
+    price: '€ 3,00',
+    artisanal: true,
+  },
+  {
+    id: 'lingotto-di-tonnarelli',
+    name: 'Lingotto di tonnarelli',
+    category: 'fritti',
+    categoryLabel: 'I Fritti',
+    description: 'Fatto in casa dalla nostra pizzeria. Gusti: Cacio e pepe, Amatriciana, Gricia.',
+    price: '€ 3,00',
+    artisanal: true,
+  },
+  {
+    id: 'crocchettone',
+    name: 'Crocchettone',
+    category: 'fritti',
+    categoryLabel: 'I Fritti',
+    description: 'Fatto in casa dalla nostra pizzeria.',
+    price: '€ 2,50',
+    artisanal: true,
+  },
   {
     id: 'nuggets-pollo',
     name: 'Nuggets pollo (4 pz)',
@@ -484,13 +746,6 @@ export const menuItems: MenuItem[] = [
     categoryLabel: 'I Fritti',
     price: '€ 4,00',
     frozenNote: 'frozen',
-  },
-  {
-    id: 'suppli',
-    name: 'Supplì (2 pz)',
-    category: 'fritti',
-    categoryLabel: 'I Fritti',
-    price: '€ 3,00',
   },
   {
     id: 'crocchette',

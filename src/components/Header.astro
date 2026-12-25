@@ -147,7 +147,7 @@ const base = import.meta.env.BASE_URL;
           </svg>
           <span>Chiama Ora: 0766 370162</span>
         </a>
-        <p class="text-xs text-center text-brand-charcoal/70 mt-2 font-medium">
+        <p id="mobile-drawer-status" class="text-xs text-center text-brand-charcoal/70 mt-2 font-medium">
           Aperti stasera • Prenotazioni & Asporto
         </p>
       </div>
@@ -156,6 +156,27 @@ const base = import.meta.env.BASE_URL;
 </header>
 
 <script>
+  import { checkHoliday, getReferenceDateFromSearch } from '../utils/holidays';
+
+  // Aggiorna dinamicamente lo stato apertura/chiusura nel menu mobile
+  const drawerStatus = document.getElementById('mobile-drawer-status');
+  if (drawerStatus) {
+    const today = getReferenceDateFromSearch(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
+    const isTestSimulated = urlParams.get('festivo') === '1' || urlParams.get('festivo') === 'true';
+    const holidayInfo = isTestSimulated ? { isHoliday: true, name: 'Giorno Festivo' } : checkHoliday(today);
+
+    if (holidayInfo.isHoliday) {
+      drawerStatus.textContent = 'Chiusi oggi per festività • Info & Prenotazioni';
+      drawerStatus.classList.remove('text-brand-charcoal/70');
+      drawerStatus.classList.add('text-brand-terracotta', 'font-bold');
+    } else if (today.getDay() === 3) {
+      drawerStatus.textContent = 'Chiusi oggi (Mercoledì) • Info & Prenotazioni';
+      drawerStatus.classList.remove('text-brand-charcoal/70');
+      drawerStatus.classList.add('text-brand-terracotta', 'font-bold');
+    }
+  }
+
   // Mobile Hamburger Toggle Logic
   const menuButton = document.getElementById('mobile-menu-button');
   const mobileMenu = document.getElementById('mobile-menu');

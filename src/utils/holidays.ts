@@ -36,7 +36,7 @@ export function getEasterMondayDate(year: number): { month: number; day: number 
 
 /**
  * Verifica se una specifica data corrisponde a un giorno festivo
- * (festività nazionali italiane + Santa Fermina patrona di Civitavecchia)
+ * (festività nazionali italiane, Vigilia di Natale 24 dicembre, San Silvestro 31 dicembre e Santa Fermina patrona di Civitavecchia)
  */
 export function checkHoliday(date: Date): HolidayInfo {
   const month = date.getMonth(); // 0-11
@@ -54,6 +54,7 @@ export function checkHoliday(date: Date): HolidayInfo {
     '7-15': 'Ferragosto (Assunzione)',
     '10-1': 'Tutti i Santi',
     '11-8': 'Immacolata Concezione',
+    '11-24': 'Vigilia di Natale',
     '11-25': 'Natale',
     '11-26': 'Santo Stefano',
     '11-31': 'San Silvestro',
@@ -107,4 +108,20 @@ export function getWeekHolidays(referenceDate = new Date()): Map<number, { name:
   }
 
   return holidaysMap;
+}
+
+/**
+ * Risolve la data di riferimento tenendo conto di un eventuale parametro di test (?data=YYYY-MM-DD)
+ */
+export function getReferenceDateFromSearch(search: string): Date {
+  const urlParams = new URLSearchParams(search);
+  const dateParam = urlParams.get('data');
+  if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+    const [y, m, d] = dateParam.split('-').map(Number);
+    const parsed = new Date(y, m - 1, d, 12, 0, 0);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed;
+    }
+  }
+  return new Date();
 }

@@ -1,15 +1,14 @@
 /**
  * Configurazione centralizzata dei domini, metadati e dati aziendali di Pizzeria Rainbow.
- *
- * REGOLA ASSOLUTA: 'Example SRL' e '00000000000' non devono essere modificati arbitrariamente.
- * Verranno sostituiti manualmente con i dati definitivi in sede di pubblicazione.
  */
 
 export const SITE_CONFIG = {
   name: 'Pizzeria Rainbow',
-  legalName: 'Example SRL', // REGOLA: Non modificare
-  vatNumber: '00000000000', // REGOLA: Non modificare
-  fiscalCode: '00000000000', // REGOLA: Non modificare
+  legalName: 'GI.LA. S.A.S. DI GIACCHINI GIANLUCA',
+  vatNumber: '01737971000',
+  fiscalCode: '07278610584',
+  rea: 'RM - 604158',
+  pec: 'societagila@pec.it',
   
   // Dati di contatto
   telephone: '+390766370162',
@@ -50,6 +49,6 @@ export const SITE_CONFIG = {
     },
   ],
   
-  servesCuisine: ['Pizza', 'Piadizze', 'Fritti', 'Panini', 'Cucina Italiana'],
+  servesCuisine: ['Pizza', 'Piadizze', 'Fritti Artigianali', 'Panini Artigianali', 'Cucina Romana'],
   priceRange: '€€',
 } as const;

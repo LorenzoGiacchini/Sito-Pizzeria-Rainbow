@@ -13,8 +13,8 @@ interface Props {
 }
 
 const {
-  title = "Pizzeria Rainbow | Pizze, Piadizze, Fritti e Panini a Civitavecchia",
-  description = "Pizzeria Rainbow a Civitavecchia: pizze classiche e Special, Piadizze con impasto della pizza, fritti croccanti e panini con patate. Prenota o ordina da asporto al 0766 370162.",
+  title = "Pizzeria Rainbow | Pizze, Piadizze, Specialità Artigianali e Cucina Romana",
+  description = "Pizzeria Rainbow a Civitavecchia: pizze, Piadizze, panini artigianali, fritti fatti in casa (supplì, crocchettone, lingotti di tonnarelli, Tris Romano) e cucina della tradizione romana. Chiama lo 0766 370162.",
   canonicalUrl,
   ogImage = `${import.meta.env.BASE_URL}images/hero.jpg`,
 } = Astro.props;
@@ -116,17 +116,17 @@ const structuredData = {
       aria-label="Contatto rapido"
       class="fixed bottom-0 inset-x-0 bg-brand-green text-brand-ivory p-3 z-40 sm:hidden shadow-[0_-4px_15px_rgba(0,0,0,0.15)] flex items-center justify-between border-t border-brand-yellow/30"
     >
-      <div class="flex items-center gap-2">
-        <span class="relative flex h-3 w-3">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-yellow opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-yellow"></span>
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="relative flex h-3 w-3 flex-shrink-0">
+          <span id="mobile-sticky-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-yellow opacity-75"></span>
+          <span id="mobile-sticky-dot" class="relative inline-flex rounded-full h-3 w-3 bg-brand-yellow"></span>
         </span>
-        <span class="text-xs font-semibold uppercase tracking-wider text-brand-ivory/90">Aperti stasera dalle 18:30</span>
+        <span id="mobile-sticky-status" class="text-xs font-semibold uppercase tracking-wider text-brand-ivory/90 truncate">Aperti stasera dalle 18:30</span>
       </div>
       <a
         href="tel:0766370162"
         id="mobile-sticky-call-btn"
-        class="inline-flex items-center gap-2 bg-brand-terracotta hover:bg-[#b04630] text-white text-sm font-bold px-4 py-2 rounded-full shadow-md active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+        class="inline-flex items-center gap-2 bg-brand-terracotta hover:bg-[#b04630] text-white text-sm font-bold px-4 py-2 rounded-full shadow-md active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-brand-yellow flex-shrink-0"
         aria-label="Chiama Pizzeria Rainbow per prenotare o ordinare"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -135,5 +135,29 @@ const structuredData = {
         <span>0766 370162</span>
       </a>
     </aside>
+
+    <script>
+      import { checkHoliday, getReferenceDateFromSearch } from '../utils/holidays';
+
+      const stickyStatus = document.getElementById('mobile-sticky-status');
+      const stickyPing = document.getElementById('mobile-sticky-ping');
+      const stickyDot = document.getElementById('mobile-sticky-dot');
+
+      if (stickyStatus) {
+        const today = getReferenceDateFromSearch(window.location.search);
+        const urlParams = new URLSearchParams(window.location.search);
+        const isTestSimulated = urlParams.get('festivo') === '1' || urlParams.get('festivo') === 'true';
+        const holidayInfo = isTestSimulated ? { isHoliday: true, name: 'Giorno Festivo' } : checkHoliday(today);
+
+        if (holidayInfo.isHoliday || today.getDay() === 3) {
+          stickyStatus.textContent = holidayInfo.isHoliday
+            ? 'Chiusi oggi per festività'
+            : 'Chiusi oggi • Mercoledì';
+          stickyPing?.classList.add('hidden');
+          stickyDot?.classList.remove('bg-brand-yellow');
+          stickyDot?.classList.add('bg-brand-terracotta');
+        }
+      }
+    </script>
   </body>
 </html>

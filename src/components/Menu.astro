@@ -1,6 +1,10 @@
 ---
 // Menu.astro
-import { menuItems, menuCategories, menuNotes } from '../data/menu';
+import { menuItems, menuCategories, menuNotes, allergensCatalog } from '../data/menu';
+
+const allergensByCode = Object.fromEntries(
+  allergensCatalog.map((a) => [a.code, a])
+);
 
 const groupedCategories = menuCategories.map((cat) => ({
   ...cat,
@@ -12,11 +16,7 @@ const groupedCategories = menuCategories.map((cat) => ({
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <!-- Section Header & Toggle Button in the middle of page -->
-    <div class="text-center max-w-3xl mx-auto space-y-4 mb-6">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-green/10 text-brand-green text-xs sm:text-sm font-semibold uppercase tracking-wider">
-        <span>Gusto & Tradizione</span>
-      </div>
-
+    <div class="text-center max-w-3xl mx-auto mb-6 flex flex-col items-center justify-center">
       <!-- Clickable Main Heading with Interactive Toggle Indicator -->
       <button
         type="button"
@@ -37,19 +37,12 @@ const groupedCategories = menuCategories.map((cat) => ({
           </div>
         </div>
 
-        <p class="text-brand-charcoal/80 text-sm sm:text-base font-medium mt-3 flex flex-wrap items-center justify-center gap-2">
+        <p class="text-brand-charcoal/80 text-sm sm:text-base font-medium mt-3 flex items-center justify-center">
           <span id="menu-toggle-status-text" class="text-brand-terracotta font-bold underline decoration-brand-yellow decoration-2 underline-offset-4 group-hover:text-[#b04630]">
             Clicca qui per visualizzare tutti i prodotti e i prezzi
           </span>
-          <span class="text-xs bg-brand-yellow/30 text-brand-charcoal px-2.5 py-0.5 rounded-full font-semibold">
-            {menuItems.length} proposte
-          </span>
         </p>
       </button>
-
-      <p class="text-brand-charcoal/70 text-sm sm:text-base font-normal max-w-2xl mx-auto">
-        Pizze classiche, Pizze Special, le nostre originali Piadizze con impasto della pizza, fritti croccanti, panini con patate e bevande.
-      </p>
     </div>
 
     <!-- Fallback accessibile per browser senza JavaScript -->
@@ -237,15 +230,24 @@ const groupedCategories = menuCategories.map((cat) => ({
                 >
                   {category.items.map((item) => (
                     <article
-                      class="menu-card bg-white rounded-2xl p-4 sm:p-5 border border-brand-green/10 shadow-sm hover:shadow-warm hover:border-brand-terracotta/30 transition-all duration-200 flex flex-col justify-between gap-2 group"
+                      id={`dish-${item.id}`}
+                      class="menu-card bg-white rounded-2xl p-4 sm:p-5 border border-brand-green/10 shadow-sm hover:shadow-warm hover:border-brand-terracotta/30 transition-all duration-200 flex flex-col justify-between gap-2 group scroll-mt-28"
                       data-category={item.category}
+                      data-dish-name={item.name}
                       data-search={`${item.name} ${item.description ?? ''} ${item.categoryLabel}`.toLowerCase()}
                     >
                       <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                          <h4 class="font-bold text-base sm:text-lg text-brand-green group-hover:text-brand-terracotta transition-colors leading-snug">
-                            {item.name}
-                          </h4>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="font-bold text-base sm:text-lg text-brand-green group-hover:text-brand-terracotta transition-colors leading-snug">
+                              {item.name}
+                            </h4>
+                            {item.artisanal && (
+                              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-yellow/30 text-brand-charcoal border border-brand-yellow/60">
+                                Artigianale
+                              </span>
+                            )}
+                          </div>
                           {item.description && (
                             <p class="text-sm text-brand-charcoal/75 font-normal leading-relaxed mt-1.5">
                               {item.description}
@@ -253,19 +255,69 @@ const groupedCategories = menuCategories.map((cat) => ({
                           )}
                         </div>
 
-                        <span class="flex-shrink-0 inline-flex items-center justify-center bg-brand-terracotta/10 text-brand-terracotta border border-brand-terracotta/20 font-extrabold text-sm sm:text-base px-3 py-1 rounded-xl whitespace-nowrap">
-                          {item.price}
-                        </span>
+                        {item.price ? (
+                          <span class="flex-shrink-0 inline-flex items-center justify-center bg-brand-terracotta/10 text-brand-terracotta border border-brand-terracotta/20 font-extrabold text-sm sm:text-base px-3 py-1 rounded-xl whitespace-nowrap">
+                            {item.price}
+                          </span>
+                        ) : (
+                          <span class="flex-shrink-0 inline-flex items-center justify-center bg-brand-green/10 text-brand-green border border-brand-green/20 font-bold text-xs px-2.5 py-1 rounded-xl whitespace-nowrap">
+                            3 fritti artigianali
+                          </span>
+                        )}
                       </div>
 
                       {item.allergens && item.allergens.length > 0 && (
-                        <div class="mt-2 pt-2 border-t border-brand-charcoal/10 flex flex-wrap items-center gap-1.5">
-                          <span class="text-[11px] font-bold text-amber-950">Allergeni:</span>
-                          {item.allergens.map((alg) => (
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300">
-                              {alg}
+                        <div class="mt-2 pt-2.5 border-t border-brand-charcoal/10">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold text-amber-950">Allergeni:</span>
+                            {item.allergens.map((alg) => {
+                              const algInfo = allergensByCode[alg];
+                              return (
+                                <button
+                                  type="button"
+                                  data-allergen-btn={alg}
+                                  aria-expanded="false"
+                                  title={algInfo ? `Allergene ${alg}: ${algInfo.name} (clicca per dettagli)` : `Allergene ${alg}`}
+                                  aria-label={algInfo ? `Mostra dettagli allergene ${alg}: ${algInfo.name}` : `Allergene ${alg}`}
+                                  class="allergen-chip-btn text-[11px] font-bold min-w-[1.65rem] h-6 px-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition-all duration-150 cursor-pointer inline-flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-terracotta"
+                                >
+                                  {alg}
+                                </button>
+                              );
+                            })}
+                            <span class="text-[10px] text-brand-charcoal/50 italic ml-0.5">
+                              (clicca sul numero)
                             </span>
-                          ))}
+                          </div>
+
+                          <!-- Box di dettaglio evidenziato al clic sul numero allergene -->
+                          <div
+                            class="allergen-inline-detail hidden mt-2.5 p-3 rounded-xl bg-amber-50 border-2 border-brand-terracotta/50 shadow-sm text-xs text-brand-charcoal"
+                            role="region"
+                            aria-live="polite"
+                          >
+                            <div class="flex items-start justify-between gap-2">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <span class="allergen-detail-badge inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-brand-terracotta text-white font-extrabold text-[11px]"></span>
+                                <strong class="allergen-detail-title text-sm font-extrabold text-brand-green"></strong>
+                              </div>
+                              <button
+                                type="button"
+                                class="allergen-detail-close w-5 h-5 rounded-full bg-brand-charcoal/10 hover:bg-brand-charcoal/20 text-brand-charcoal/75 text-[11px] font-bold inline-flex items-center justify-center flex-shrink-0 cursor-pointer"
+                                aria-label="Chiudi dettaglio allergene"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                            <p class="allergen-detail-desc mt-1.5 text-xs text-brand-charcoal/85 leading-relaxed"></p>
+                            <button
+                              type="button"
+                              class="allergen-jump-to-list mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-brand-terracotta hover:text-[#b04630] underline underline-offset-2 cursor-pointer"
+                            >
+                              <span>Evidenzia nell'elenco completo dei 14 allergeni</span>
+                              <span>↓</span>
+                            </button>
+                          </div>
                         </div>
                       )}
                     </article>
@@ -338,7 +390,7 @@ const groupedCategories = menuCategories.map((cat) => ({
               Ai sensi dell'Allegato II del Regolamento (UE) n. 1169/2011 e della normativa nazionale italiana (D.Lgs. 231/2017), il <strong>Registro degli Allergeni</strong> completo e dettagliato, contenente l'elenco analitico delle sostanze e delle materie prime impiegate in ciascuna preparazione gastronomica, è <strong>costantemente aggiornato ed è a disposizione per la libera consultazione</strong> su richiesta presso la cassa del locale.
             </p>
 
-            <details class="group bg-brand-ivory rounded-2xl p-4 sm:p-5 border border-brand-green/15 transition-all">
+            <details id="allergeni-details" class="group bg-brand-ivory rounded-2xl p-4 sm:p-5 border border-brand-green/15 transition-all">
               <summary class="font-bold text-brand-green cursor-pointer list-none flex items-center justify-between text-sm sm:text-base">
                 <span class="flex items-center gap-2">
                   <span>ℹ️</span> <span>Consulta l'elenco delle 14 categorie di allergeni disciplinate dalla legge</span>
@@ -346,21 +398,34 @@ const groupedCategories = menuCategories.map((cat) => ({
                 <span class="text-xs text-brand-terracotta font-semibold group-open:rotate-180 transition-transform">▼</span>
               </summary>
               <div class="mt-4 pt-4 border-t border-brand-charcoal/10 text-xs sm:text-sm text-brand-charcoal/80 space-y-2">
-                <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
-                  <li><strong>Cereali contenenti glutine:</strong> grano, segale, orzo, avena, farro, kamut e loro ceppi ibridati e prodotti derivati.</li>
-                  <li><strong>Crostacei e prodotti a base di crostacei:</strong> marini e d'acqua dolce.</li>
-                  <li><strong>Uova e prodotti a base di uova:</strong> incluse preparazioni a base di pasta all'uovo, maionese e dolci.</li>
-                  <li><strong>Pesce e prodotti a base di pesce.</strong></li>
-                  <li><strong>Arachidi e prodotti a base di arachidi.</strong></li>
-                  <li><strong>Soia e prodotti a base di soia.</strong></li>
-                  <li><strong>Latte e prodotti a base di latte:</strong> incluso il lattosio (formaggi, fiordilatte, panna, burro).</li>
-                  <li><strong>Frutta a guscio:</strong> mandorle, nocciole, noci, noci di acagiù, noci di pecan, noci del Brasile, pistacchi, noci macadamia o noci del Queensland e loro prodotti.</li>
-                  <li><strong>Sedano e prodotti a base di sedano.</strong></li>
-                  <li><strong>Senape e prodotti a base di senape.</strong></li>
-                  <li><strong>Semi di sesamo e prodotti a base di semi di sesamo.</strong></li>
-                  <li><strong>Anidride solforosa e solfiti:</strong> in concentrazioni superiori a 10 mg/kg o 10 mg/l espressi come SO2.</li>
-                  <li><strong>Lupini e prodotti a base di lupini.</strong></li>
-                  <li><strong>Molluschi e prodotti a base di molluschi:</strong> cozze, vongole, calamari, seppie, polpi e loro derivati.</li>
+                <ol class="list-none space-y-2 leading-relaxed">
+                  {allergensCatalog.map((alg) => (
+                    <li
+                      id={`allergen-item-${alg.code}`}
+                      data-allergen-row={alg.code}
+                      class="allergen-legend-row rounded-xl px-3 py-2 transition-all duration-300 scroll-mt-32 border border-transparent"
+                    >
+                      <div class="flex items-start gap-2.5">
+                        <span
+                          data-allergen-row-badge
+                          class="inline-flex items-center justify-center min-w-[1.6rem] h-6 px-1.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold flex-shrink-0 mt-0.5 transition-colors"
+                        >
+                          {alg.code}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                          <strong>{alg.name}</strong> - {alg.description}
+                          <div class="allergen-back-wrap hidden mt-1.5">
+                            <button
+                              type="button"
+                              class="allergen-back-to-dish inline-flex items-center gap-1 text-xs font-bold text-brand-terracotta hover:text-[#b04630] underline underline-offset-2 cursor-pointer"
+                            >
+                              ↑ Torna al prodotto selezionato
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
                 </ol>
               </div>
             </details>
@@ -392,6 +457,164 @@ const groupedCategories = menuCategories.map((cat) => ({
 </section>
 
 <script>
+  import { allergensCatalog } from '../data/menu';
+
+  const allergenMap = new Map(allergensCatalog.map((a) => [a.code, a]));
+
+  // Interactive Allergen Highlight Logic (on dish cards + in the 1-14 table)
+  const allergeniDetails = document.getElementById('allergeni-details') as HTMLDetailsElement | null;
+  const legendRows = document.querySelectorAll<HTMLElement>('.allergen-legend-row');
+  let lastSourceCard: HTMLElement | null = null;
+
+  function clearLegendHighlight() {
+    legendRows.forEach((row) => {
+      row.classList.remove(
+        'bg-amber-100/90',
+        'border-brand-terracotta',
+        'ring-2',
+        'ring-brand-yellow',
+        'shadow-md'
+      );
+      row.classList.add('border-transparent');
+      const badge = row.querySelector<HTMLElement>('[data-allergen-row-badge]');
+      if (badge) {
+        badge.classList.remove('bg-brand-terracotta', 'text-white', 'border-brand-terracotta');
+        badge.classList.add('bg-amber-100', 'text-amber-950', 'border-amber-300');
+      }
+      const backWrap = row.querySelector<HTMLElement>('.allergen-back-wrap');
+      backWrap?.classList.add('hidden');
+    });
+  }
+
+  function highlightLegendRow(code: string, scrollIntoView = false) {
+    clearLegendHighlight();
+    if (allergeniDetails && !allergeniDetails.open) {
+      allergeniDetails.open = true;
+    }
+    const targetRow = document.querySelector<HTMLElement>(`[data-allergen-row="${code}"]`);
+    if (!targetRow) return;
+
+    targetRow.classList.remove('border-transparent');
+    targetRow.classList.add(
+      'bg-amber-100/90',
+      'border-brand-terracotta',
+      'ring-2',
+      'ring-brand-yellow',
+      'shadow-md'
+    );
+
+    const badge = targetRow.querySelector<HTMLElement>('[data-allergen-row-badge]');
+    if (badge) {
+      badge.classList.remove('bg-amber-100', 'text-amber-950', 'border-amber-300');
+      badge.classList.add('bg-brand-terracotta', 'text-white', 'border-brand-terracotta');
+    }
+
+    if (lastSourceCard) {
+      const dishName = lastSourceCard.getAttribute('data-dish-name');
+      const backWrap = targetRow.querySelector<HTMLElement>('.allergen-back-wrap');
+      const backBtn = targetRow.querySelector<HTMLButtonElement>('.allergen-back-to-dish');
+      if (backWrap && backBtn) {
+        backBtn.textContent = dishName ? `↑ Torna a "${dishName}"` : '↑ Torna al prodotto selezionato';
+        backWrap.classList.remove('hidden');
+      }
+    }
+
+    if (scrollIntoView) {
+      setTimeout(() => {
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }
+
+  function closeCardAllergenDetail(card: HTMLElement) {
+    const detailBox = card.querySelector<HTMLElement>('.allergen-inline-detail');
+    detailBox?.classList.add('hidden');
+    detailBox?.removeAttribute('data-active-code');
+    card.querySelectorAll<HTMLButtonElement>('.allergen-chip-btn').forEach((btn) => {
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('bg-brand-terracotta', 'text-white', 'border-brand-terracotta', 'ring-2', 'ring-brand-yellow');
+      btn.classList.add('bg-amber-100', 'hover:bg-amber-200', 'text-amber-950', 'border-amber-300');
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.menu-card').forEach((card) => {
+    const chipButtons = card.querySelectorAll<HTMLButtonElement>('.allergen-chip-btn');
+    const detailBox = card.querySelector<HTMLElement>('.allergen-inline-detail');
+    const detailBadge = card.querySelector<HTMLElement>('.allergen-detail-badge');
+    const detailTitle = card.querySelector<HTMLElement>('.allergen-detail-title');
+    const detailDesc = card.querySelector<HTMLElement>('.allergen-detail-desc');
+    const closeBtn = card.querySelector<HTMLButtonElement>('.allergen-detail-close');
+    const jumpBtn = card.querySelector<HTMLButtonElement>('.allergen-jump-to-list');
+
+    if (!detailBox || chipButtons.length === 0) return;
+
+    chipButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-allergen-btn') || '';
+        const info = allergenMap.get(code);
+        if (!info) return;
+
+        const currentlyActive = detailBox.getAttribute('data-active-code');
+        if (!detailBox.classList.contains('hidden') && currentlyActive === code) {
+          closeCardAllergenDetail(card);
+          clearLegendHighlight();
+          return;
+        }
+
+        // Chiude eventuali altri box aperti su altre card per mantenere ordine visivo
+        document.querySelectorAll<HTMLElement>('.menu-card').forEach((otherCard) => {
+          if (otherCard !== card) closeCardAllergenDetail(otherCard);
+        });
+
+        // Evidenzia il pulsante cliccato
+        chipButtons.forEach((b) => {
+          const isSelected = b === btn;
+          b.setAttribute('aria-expanded', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            b.classList.remove('bg-amber-100', 'hover:bg-amber-200', 'text-amber-950', 'border-amber-300');
+            b.classList.add('bg-brand-terracotta', 'text-white', 'border-brand-terracotta', 'ring-2', 'ring-brand-yellow');
+          } else {
+            b.classList.remove('bg-brand-terracotta', 'text-white', 'border-brand-terracotta', 'ring-2', 'ring-brand-yellow');
+            b.classList.add('bg-amber-100', 'hover:bg-amber-200', 'text-amber-950', 'border-amber-300');
+          }
+        });
+
+        // Popola e mostra il box evidenziato sotto il prodotto
+        const capitalizedDesc = info.description.charAt(0).toUpperCase() + info.description.slice(1);
+        if (detailBadge) detailBadge.textContent = `Allergene n. ${info.code}`;
+        if (detailTitle) detailTitle.textContent = info.name;
+        if (detailDesc) detailDesc.textContent = capitalizedDesc;
+
+        detailBox.setAttribute('data-active-code', code);
+        detailBox.classList.remove('hidden');
+
+        // Evidenzia in parallelo anche la riga corrispondente nell'elenco 1-14
+        lastSourceCard = card;
+        highlightLegendRow(code, false);
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      closeCardAllergenDetail(card);
+      clearLegendHighlight();
+    });
+
+    jumpBtn?.addEventListener('click', () => {
+      const code = detailBox.getAttribute('data-active-code');
+      if (!code) return;
+      lastSourceCard = card;
+      highlightLegendRow(code, true);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.allergen-back-to-dish').forEach((backBtn) => {
+    backBtn.addEventListener('click', () => {
+      if (lastSourceCard) {
+        lastSourceCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+
   // Menu Filtering Tabs + Search Logic
   const filterButtons = document.querySelectorAll<HTMLButtonElement>('.menu-filter-btn');
   const categorySections = document.querySelectorAll<HTMLElement>('.menu-category-section');
